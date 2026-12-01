@@ -426,6 +426,14 @@
                                             <div class="test-actions">
                                                 <button class="btn btn-primary btn-sm attempt-btn" @click="attemptTest(test.id)">Attempt</button>
                                                 <button class="btn btn-secondary btn-sm history-btn" @click="viewHistory(test.id)">History</button>
+                                                <button class="btn btn-secondary btn-sm save-json-btn" @click="downloadTestJSON(test.id)">
+                                                    <svg class="icon icon-sm" viewBox="0 0 24 24">
+                                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                                        <polyline points="17 8 12 3 7 8"/>
+                                                        <line x1="12" y1="3" x2="12" y2="15"/>
+                                                    </svg>
+                                                    Save JSON
+                                                </button>
                                                 <button class="btn btn-danger btn-sm delete-btn" @click="deleteTest(test.id)">Delete</button>
                                             </div>
                                         </div>

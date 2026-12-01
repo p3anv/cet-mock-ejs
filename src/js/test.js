@@ -22,6 +22,8 @@ Alpine.data('testApp', () => ({
     submitted: false,
     cleanupFns: [],
     keyHandler: null,
+    questionStartTimes: [],
+    questionTimeSpent: [],
 
     init() {
         const params = new URLSearchParams(window.location.search);
@@ -40,10 +42,15 @@ Alpine.data('testApp', () => ({
 
         this.answers = new Array(this.test.questions.length).fill(null);
         this.markedForReview = new Array(this.test.questions.length).fill(false);
+        this.questionStartTimes = new Array(this.test.questions.length).fill(null);
+        this.questionTimeSpent = new Array(this.test.questions.length).fill(0);
 
         this.enableBeforeUnload();
         this.startTimer();
         this.setupKeyboardShortcuts();
+
+        // Initialize start time for first question
+        this.questionStartTimes[0] = Date.now();
 
         this.$watch('currentIndex', () => {
             this.$nextTick(() => this.renderVisualizations());
@@ -84,7 +91,11 @@ Alpine.data('testApp', () => ({
                 case 'l':
                 case 'j':
                     e.preventDefault();
-                    this.nextQuestion();
+                    if (this.currentIndex === this.test.questions.length - 1) {
+                        this.submitTest();
+                    } else {
+                        this.nextQuestion();
+                    }
                     break;
                 case 'ArrowLeft':
                 case 'h':
@@ -241,15 +252,41 @@ Alpine.data('testApp', () => ({
     },
 
     goToQuestion(idx) {
+        this.recordQuestionTime();
         this.currentIndex = idx;
+        if (this.questionStartTimes[idx] === null) {
+            this.questionStartTimes[idx] = Date.now();
+        }
     },
 
     prevQuestion() {
-        if (this.currentIndex > 0) this.currentIndex--;
+        if (this.currentIndex > 0) {
+            this.recordQuestionTime();
+            this.currentIndex--;
+            if (this.questionStartTimes[this.currentIndex] === null) {
+                this.questionStartTimes[this.currentIndex] = Date.now();
+            }
+        }
     },
 
     nextQuestion() {
-        if (this.currentIndex < this.test.questions.length - 1) this.currentIndex++;
+        if (this.currentIndex < this.test.questions.length - 1) {
+            this.recordQuestionTime();
+            this.currentIndex++;
+            if (this.questionStartTimes[this.currentIndex] === null) {
+                this.questionStartTimes[this.currentIndex] = Date.now();
+            }
+        } else {
+            showToast('You are at the last question', 'info');
+        }
+    },
+
+    recordQuestionTime() {
+        if (this.questionStartTimes[this.currentIndex] !== null) {
+            const elapsed = Math.floor((Date.now() - this.questionStartTimes[this.currentIndex]) / 1000);
+            this.questionTimeSpent[this.currentIndex] += elapsed;
+            this.questionStartTimes[this.currentIndex] = Date.now();
+        }
     },
 
     toggleMark() {
@@ -341,6 +378,8 @@ Alpine.data('testApp', () => ({
 
     submitAndShowResults() {
         this.submitted = true;
+        // Record time for the last question
+        this.recordQuestionTime();
         if (this.timerInterval) clearInterval(this.timerInterval);
 
         let correctCount = 0;
@@ -357,7 +396,8 @@ Alpine.data('testApp', () => ({
                 isCorrect,
                 explanation: q.explanation,
                 paragraph: q.paragraph || '',
-                options: q.options
+                options: q.options,
+                timeSpent: this.questionTimeSpent[idx] || 0
             });
         }
 
@@ -372,7 +412,8 @@ Alpine.data('testApp', () => ({
             percentage,
             date: new Date().toISOString(),
             answers: this.answers,
-            timeSeconds: this.timeSeconds
+            timeSeconds: this.timeSeconds,
+            questionTimeSpent: this.questionTimeSpent
         };
 
         const attempts = JSON.parse(localStorage.getItem('cet_test_attempts') || '[]');
@@ -386,7 +427,8 @@ Alpine.data('testApp', () => ({
             total,
             percentage,
             date: attemptData.date,
-            timeSeconds: this.timeSeconds
+            timeSeconds: this.timeSeconds,
+            questionTimeSpent: this.questionTimeSpent
         });
 
         this.showResultsModal(csvContent, resultsDetail, { correctCount, total, percentage, score });
@@ -464,3 +506,23 @@ Alpine.data('testApp', () => ({
 }));
 
 Alpine.start();
+
+Alpine.data('toast', () => ({
+    show: false,
+    message: '',
+    type: 'success',
+    title: '',
+    timeout: null,
+
+    showToast(message, type = 'success', title = '') {
+        this.message = message;
+        this.type = type;
+        this.title = title || { success: 'Success', error: 'Error', info: 'Info', warning: 'Warning' }[type];
+        this.show = true;
+
+        if (this.timeout) clearTimeout(this.timeout);
+        this.timeout = setTimeout(() => {
+            this.show = false;
+        }, 3500);
+    }
+}));

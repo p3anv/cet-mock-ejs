@@ -403,6 +403,25 @@ Alpine.data('app', () => ({
         return getAttemptsForTest(testId).length;
     },
 
+    downloadTestJSON(testId) {
+        const test = getTestById(testId);
+        if (!test) {
+            showToast('Test not found', 'error');
+            return;
+        }
+        const jsonContent = JSON.stringify(test.questions, null, 2);
+        const blob = new Blob([jsonContent], { type: 'application/json' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `${test.name.replace(/\s+/g, '_')}_${test.id}.json`;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(link.href), 100);
+        showToast('Test JSON downloaded', 'success');
+    },
+
     copySample(json) {
         navigator.clipboard.writeText(json);
         showToast('JSON copied to clipboard', 'success');

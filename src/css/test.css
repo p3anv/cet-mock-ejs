@@ -691,7 +691,7 @@ body.light .test-header {
 
 .paragraph-box {
     margin-bottom: 22px;
-    padding: 18px 20px;
+    padding: 20px 24px;
 
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
@@ -700,20 +700,35 @@ body.light .test-header {
         linear-gradient(
             135deg,
             var(--color-accent-soft),
-            transparent
+            transparent 60%
         ),
         var(--color-surface-soft);
 
-    color: var(--color-text-secondary);
+    color: var(--color-text);
 
-    font-size: 13px;
-    line-height: 1.7;
+    font-size: 15px;
+    line-height: 1.8;
+    letter-spacing: -0.005em;
 
     overflow-x: auto;
 }
 
 .paragraph-box > div {
-    margin-top: 6px;
+    margin-top: 8px;
+}
+
+/* Paragraph text blocks (plain text between charts) */
+.paragraph-text {
+    color: var(--color-text);
+    font-size: 15px;
+    line-height: 1.8;
+    letter-spacing: -0.005em;
+    margin-top: 12px;
+    margin-bottom: 4px;
+}
+
+.paragraph-text:first-child {
+    margin-top: 0;
 }
 
 .chart-container {
@@ -810,11 +825,11 @@ body.light .test-header {
 
     color: var(--color-text);
 
-    font-size: clamp(1.1rem, 1.4vw, 1.3rem);
-    font-weight: 500;
-    line-height: 1.55;
+    font-size: clamp(1.15rem, 1.5vw, 1.35rem);
+    font-weight: 550;
+    line-height: 1.6;
 
-    letter-spacing: -0.015em;
+    letter-spacing: -0.01em;
 }
 
 /* =========================================================
@@ -832,12 +847,12 @@ body.light .test-header {
 .option-item {
     position: relative;
 
-    min-height: 56px;
-    padding: 13px 16px;
+    min-height: 60px;
+    padding: 14px 18px;
 
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
 
     cursor: pointer;
 
@@ -883,10 +898,10 @@ body.light .option-item:hover {
     appearance: none;
     -webkit-appearance: none;
 
-    width: 19px;
-    height: 19px;
+    width: 20px;
+    height: 20px;
 
-    flex: 0 0 19px;
+    flex: 0 0 20px;
 
     margin: 0;
 
@@ -918,9 +933,9 @@ body.light .option-item:hover {
 
     color: var(--color-text);
 
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 400;
-    line-height: 1.55;
+    line-height: 1.6;
 }
 
 /* =========================================================
@@ -1002,6 +1017,19 @@ body.light .option-item:hover {
     color: var(--color-bg);
     border-color: var(--color-accent-strong);
     background: var(--color-accent-strong);
+}
+
+/* Last question - changes to Finish */
+#nextBtn.at-end {
+    background: var(--color-success);
+    border-color: var(--color-success);
+    box-shadow: 0 3px 10px var(--color-success-soft);
+}
+
+#nextBtn.at-end:hover {
+    background: var(--color-success);
+    border-color: var(--color-success);
+    box-shadow: 0 3px 10px var(--color-success-soft);
 }
 
 /* Mark */

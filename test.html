@@ -65,7 +65,10 @@
         </div>
         <div class="action-buttons">
           <button class="action-btn" id="prevBtn" @click="prevQuestion" :disabled="currentIndex === 0">Previous</button>
-          <button class="action-btn" id="nextBtn" @click="nextQuestion" :disabled="currentIndex === test.questions.length - 1">Next</button>
+          <button class="action-btn" id="nextBtn"
+                  @click="currentIndex === test.questions.length - 1 ? submitTest() : nextQuestion()"
+                  :class="{ 'at-end': currentIndex === test.questions.length - 1 }"
+                  x-text="currentIndex === test.questions.length - 1 ? 'Finish' : 'Next'"></button>
           <button class="action-btn" id="markBtn" @click="toggleMark" x-text="markedForReview[currentIndex] ? 'Marked' : 'Mark for review'"></button>
           <button class="action-btn" id="explainBtn" @click="showExplanation">Show explanation</button>
         </div>
@@ -106,6 +109,19 @@
 </template>
 
 <script type="module" src="/src/js/test.js"></script>
+
+<!-- Toast Container (Alpine component) -->
+<div x-data="toast" x-cloak>
+    <div class="toast-container" x-show="show" x-transition>
+        <div class="toast" :class="type">
+            <div class="toast-icon" x-text="type === 'success' ? '✓' : (type === 'error' ? '✕' : (type === 'info' ? 'i' : '!'))"></div>
+            <div class="toast-content">
+                <div class="toast-title" x-text="title"></div>
+                <div class="toast-message" x-text="message"></div>
+            </div>
+        </div>
+    </div>
+</div>
 
 </body>
 </html>

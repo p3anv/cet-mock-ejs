@@ -5,11 +5,12 @@ export function generateCSV(test, resultsDetail, summary) {
     rows.push(['Test Name', 'Category', 'Date', 'Time Taken (seconds)', 'Score', 'Total', 'Percentage']);
     rows.push([test.name, test.category || 'Misc', summary.date, summary.timeSeconds, summary.score, summary.total, summary.percentage + '%']);
     rows.push([]);
-    rows.push(['Question #', 'Question', 'Your Answer', 'Correct Answer', 'Result', 'Options', 'Explanation', 'Paragraph/Data']);
+    rows.push(['Question #', 'Question', 'Your Answer', 'Correct Answer', 'Result', 'Time Spent (seconds)', 'Options', 'Explanation', 'Paragraph/Data']);
     resultsDetail.forEach((d, i) => {
         const optionsStr = d.options.join(' | ');
         const paragraphStr = d.paragraph ? d.paragraph.replace(/\n/g, ' ') : '';
-        rows.push([i + 1, d.question, d.userAnswer, d.correctAnswer, d.isCorrect ? 'Correct' : 'Incorrect', optionsStr, d.explanation, paragraphStr]);
+        const timeSpent = d.timeSpent !== undefined ? d.timeSpent : (summary.questionTimeSpent ? summary.questionTimeSpent[i] || 0 : 0);
+        rows.push([i + 1, d.question, d.userAnswer, d.correctAnswer, d.isCorrect ? 'Correct' : 'Incorrect', timeSpent, optionsStr, d.explanation, paragraphStr]);
     });
     return unparse(rows);
 }
