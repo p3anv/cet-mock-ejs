@@ -877,6 +877,7 @@ body.light .create-panel .form-group select {
 .test-badge.verbal  { background: var(--accent); }
 .test-badge.logical { background: var(--warning); }
 .test-badge.quants  { background: var(--success); }
+.test-badge.grammar { background: var(--info); }
 .test-badge.misc    { background: var(--text-muted); }
 
 .test-stats {

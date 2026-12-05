@@ -10,7 +10,8 @@ const TEST_FOLDERS = [
     { id: 'reading', label: 'Reading Comprehension', description: 'Passage-based questions', color: 'accent' },
     { id: 'vocab', label: 'Vocabulary', description: 'Word meaning, synonyms, antonyms', color: 'warning' },
     { id: 'di', label: 'Data Interpretation', description: 'Charts, tables, graphs', color: 'success' },
-    { id: 'lr', label: 'Logical Reasoning', description: 'Puzzles, syllogisms, patterns', color: 'purple' }
+    { id: 'lr', label: 'Logical Reasoning', description: 'Puzzles, syllogisms, patterns', color: 'purple' },
+    { id: 'grammar', label: 'Grammar', description: 'Sentence structure, usage, rules', color: 'info' }
 ];
 
 window.Alpine = Alpine;
@@ -24,6 +25,7 @@ function getCategoryBadge(cat) {
     if (cat === 'Verbal Ability') return 'verbal';
     if (cat === 'Logical Reasoning') return 'logical';
     if (cat === 'Quants') return 'quants';
+    if (cat === 'Grammar') return 'grammar';
     return 'misc';
 }
 
@@ -46,7 +48,7 @@ Alpine.data('app', () => ({
 ]`,
     fileStatus: 'No file selected',
 
-    categories: ['Verbal Ability', 'Logical Reasoning', 'Quants', 'Misc'],
+    categories: ['Verbal Ability', 'Logical Reasoning', 'Quants', 'Grammar', 'Misc'],
     activeTab: 'Verbal Ability',
     searchTerms: {},
 
@@ -222,6 +224,7 @@ Alpine.data('app', () => ({
             'Verbal Ability': '',
             'Logical Reasoning': '',
             'Quants': '',
+            'Grammar': '',
             'Misc': ''
         };
 
@@ -268,6 +271,7 @@ Alpine.data('app', () => ({
                 'Verbal Ability': '',
                 'Logical Reasoning': '',
                 'Quants': '',
+                'Grammar': '',
                 'Misc': ''
             };
             this.loadTests();
@@ -483,6 +487,7 @@ Alpine.data('app', () => ({
                                 folderId === 'vocab' ? 'Vocabulary' :
                                 folderId === 'di' ? 'Data Interpretation' :
                                 folderId === 'lr' ? 'Logical Reasoning' : 'Test',
+                            
                     questions: 0,
                     filename: `${folderId}/${f.name}`,
                     folder: folderId
@@ -611,7 +616,8 @@ Alpine.data('app', () => ({
                 'reading': 'Verbal Ability',
                 'vocab': 'Verbal Ability',
                 'di': 'Quants',
-                'lr': 'Logical Reasoning'
+                'lr': 'Logical Reasoning',
+                'grammar': 'Grammar'
             };
 
             const testName = testMeta.title;
@@ -652,7 +658,8 @@ Alpine.data('app', () => ({
             'reading': 'Verbal Ability',
             'vocab': 'Verbal Ability',
             'di': 'Quants',
-            'lr': 'Logical Reasoning'
+            'lr': 'Logical Reasoning',
+            'grammar': 'Grammar'
         };
 
         let successCount = 0;
