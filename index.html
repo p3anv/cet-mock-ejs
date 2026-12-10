@@ -481,7 +481,7 @@
         </section>
 
         <!-- =====================================================
-             IMPORT TEST (Enterprise - Unslopped)
+             IMPORT TEST (Redesigned - Premium SaaS)
              ===================================================== -->
 
         <section id="import" class="page" x-show="currentPage === 'import'" x-cloak>
@@ -492,59 +492,72 @@
                 <p class="page-description">Browse and import tests from the mock-app-data repository.</p>
             </div>
 
-            <div class="import-panel-enterprise">
-
-                <!-- Toolbar -->
-                <div class="import-toolbar">
-                    <div class="toolbar-left">
-                        <div class="repo-source">
-                            <svg class="icon icon-sm" viewBox="0 0 24 24">
+                <!-- Repository Header -->
+                <div class="repo-header" x-show="!repoConnectionError">
+                    <div class="repo-header-main">
+                        <div class="repo-icon">
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
                                 <path d="M12 2C6.477 2 2 6.477 2 12c0 4.42 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.605-3.369-1.343-3.369-1.343-.454-1.157-1.11-1.463-1.11-1.463-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.987 1.029-2.688-.103-.253-.446-1.272.098-2.647 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.375.203 2.394.1 2.647.64.701 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .267.18.578.688.482A10.019 10.019 0 0022 12c0-5.523-4.477-10-10-10Z"/>
                             </svg>
-                            <div>
-                                <div class="repo-name">p3anv/mock-app-data</div>
-                                <div class="repo-meta">
-                                    <span x-text="totalTestsCount + ' tests across ' + totalFoldersCount + ' folders'"></span>
-                                    <span class="divider">•</span>
-                                    <span x-show="lastSyncTime" x-text="'Last sync: ' + lastSyncTime"></span>
-                                    <span class="divider" x-show="lastSyncTime">•</span>
-                                    <span class="status-chip" :class="anyFolderLoaded ? 'loaded' : 'idle'" x-text="anyFolderLoaded ? 'Loaded' : 'Not loaded'"></span>
-                                    <template x-if="anyFolderLoaded">
-                                        <span class="divider">•</span>
-                                        <span class="cached-indicator" x-text="getCacheStatus()"></span>
-                                    </template>
-                                </div>
+                        </div>
+                        <div class="repo-info">
+                            <div class="repo-name-row">
+                                <span class="repo-name">p3anv/mock-app-data</span>
+                                <span class="repo-status" :class="anyFolderLoaded ? 'connected' : 'idle'">
+                                    <span class="status-dot"></span>
+                                    <span x-text="anyFolderLoaded ? 'Connected' : 'Not loaded'"></span>
+                                </span>
+                            </div>
+                            <div class="repo-meta-row">
+                                <span class="meta-item" x-text="totalTestsCount + ' tests'"></span>
+                                <span class="meta-divider" x-show="totalTestsCount">•</span>
+                                <span class="meta-item" x-text="totalFoldersCount + ' folders'"></span>
+                                <span class="meta-divider" x-show="lastSyncTime">•</span>
+                                <span class="meta-item" x-show="lastSyncTime" x-text="'Last sync: ' + lastSyncTime"></span>
+                                <span class="meta-divider" x-show="anyFolderLoaded">•</span>
+                                <span class="meta-item cached" x-show="anyFolderLoaded" x-text="getCacheStatus()"></span>
                             </div>
                         </div>
-                        <div class="search-wrapper-global" x-show="anyFolderLoaded">
-                            <input type="text" class="search-input" placeholder="Search all tests..." x-model="globalSearchTerm">
-                            <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-                        </div>
                     </div>
-                    <div class="toolbar-right">
-                        <button class="btn btn-secondary" @click="refreshAllFolders" :disabled="isAnyFolderLoading">
-                            <svg class="icon icon-sm" viewBox="0 0 24 24">
+                    <div class="repo-header-actions">
+                        <div class="global-search-wrapper" x-show="anyFolderLoaded">
+                            <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                            <input type="text" class="search-input" placeholder="Search all tests..." x-model="globalSearchTerm" @keydown.escape="globalSearchTerm = ''">
+                            <button class="search-clear" @click="globalSearchTerm = ''" x-show="globalSearchTerm" aria-label="Clear search">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                        </div>
+                        <button class="btn btn-secondary" @click="refreshAllFolders" :disabled="isAnyFolderLoading" :class="{ loading: isAnyFolderLoading }">
+                            <svg class="icon icon-sm" :class="{ spinning: isAnyFolderLoading }" viewBox="0 0 24 24">
                                 <path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
                             </svg>
-                            <span>Refresh All</span>
+                            <span x-text="isAnyFolderLoading ? 'Refreshing...' : 'Refresh All'"></span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Main Two-Pane Layout -->
-                <div class="import-main-layout">
+                <!-- Repository connection error state -->
+                <div class="repo-error" x-show="repoConnectionError">
+                    <svg class="icon icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                    <h3>Unable to connect</h3>
+                    <p x-text="repoErrorMessage"></p>
+                    <button class="btn btn-primary" @click="loadAllFolders">Retry</button>
+                </div>
 
-                    <!-- Left Pane: Folder Tree -->
+                <!-- Main Two-Pane Layout -->
+                <div class="import-main-layout" x-show="!repoConnectionError">
+
+                    <!-- Left Pane: Folder Navigation -->
                     <aside class="folder-pane">
                         <div class="folder-pane-header">
-                            <h3>Folders</h3>
+                            <h3>Categories</h3>
                             <span class="folder-count" x-text="testFolders.length"></span>
                         </div>
                         <ul class="folder-list">
                             <template x-for="folder in testFolders" :key="folder.id">
                                 <li class="folder-item" :class="{ active: activeFolder === folder.id }" @click="setActiveFolder(folder.id)">
                                     <div class="folder-item-main">
-                                        <span class="folder-dot" :class="folder.id"></span>
+                                        <span class="folder-indicator" :class="folder.id"></span>
                                         <div class="folder-item-info">
                                             <span class="folder-item-label" x-text="folder.label"></span>
                                             <span class="folder-item-meta">
@@ -553,9 +566,6 @@
                                                 </template>
                                                 <template x-if="!folderTests[folder.id].loading && folderTests[folder.id].loaded">
                                                     <span class="status-loaded" x-text="folderTests[folder.id].tests.length + ' tests'"></span>
-                                                    <template x-if="folderTests[folder.id].cachedAt">
-                                                        <span class="cached-badge" x-text="'Cached: ' + new Date(folderTests[folder.id].cachedAt).toLocaleTimeString()"></span>
-                                                    </template>
                                                 </template>
                                                 <template x-if="!folderTests[folder.id].loading && !folderTests[folder.id].loaded">
                                                     <span class="status-idle">Not loaded</span>
@@ -575,24 +585,28 @@
                         </ul>
                     </aside>
 
-                    <!-- Right Pane: Test Table -->
+                    <!-- Right Pane: Test Listing -->
                     <div class="table-pane">
                         <div class="table-header" x-show="activeFolder && folderTests[activeFolder]?.loaded">
                             <div class="table-header-left">
-                                <h3 x-text="getFolderLabel(activeFolder) + ' Tests'"></h3>
+                                <h3 x-text="getFolderLabel(activeFolder)"></h3>
                                 <span class="table-count" x-text="getFilteredFolderTests(activeFolder).length + ' tests'"></span>
                             </div>
                             <div class="table-header-right">
                                 <div class="search-wrapper" x-show="getFilteredFolderTests(activeFolder).length > 5">
-                                    <input type="text" class="search-input" placeholder="Search in this folder..." :value="folderTests[activeFolder]?.searchTerm || ''" @input="folderTests[activeFolder] && (folderTests[activeFolder].searchTerm = $event.target.value)">
                                     <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                                    <input type="text" class="search-input" placeholder="Search in this folder..." :value="folderTests[activeFolder]?.searchTerm || ''" @input="folderTests[activeFolder] && (folderTests[activeFolder].searchTerm = $event.target.value)" @keydown.escape="folderTests[activeFolder] && (folderTests[activeFolder].searchTerm = '')">
+                                    <button class="search-clear" @click="folderTests[activeFolder] && (folderTests[activeFolder].searchTerm = '')" x-show="folderTests[activeFolder]?.searchTerm" aria-label="Clear search">
+                                        <svg class="icon icon-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                    </button>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Loading state -->
                         <div class="table-loading" x-show="activeFolder && folderTests[activeFolder]?.loading" x-transition>
-                            Loading tests...
+                            <svg class="icon icon-lg spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="30 100" stroke-linecap="round"/></svg>
+                            <span>Loading tests...</span>
                         </div>
 
                         <!-- Test Table -->
@@ -600,45 +614,47 @@
                             <table class="test-table">
                                 <thead>
                                     <tr>
-                                        <th width="40">
+                                        <th width="44">
                                             <label class="checkbox-wrapper">
-                                                <input type="checkbox" x-model="selectAllInFolder">
+                                                <input type="checkbox" x-model="selectAllInFolder" @change="updateSelectAllInFolder">
                                             </label>
                                         </th>
                                         <th>Test Name</th>
                                         <th width="80">Questions</th>
-                                        <th width="140">Folder</th>
-                                        <th width="100">Actions</th>
+                                        <th width="140">Category</th>
+                                        <th width="120">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <template x-for="test in getFilteredFolderTests(activeFolder)" :key="test.id">
-                                        <tr :class="{ selected: selectedTests.includes(test.id) }">
+                                        <tr :class="{ selected: selectedTests.includes(test.id), imported: isTestImported(test.id) }">
                                             <td>
                                                 <label class="checkbox-wrapper">
-                                                    <input type="checkbox" :value="test.id" x-model="selectedTests">
+                                                    <input type="checkbox" :value="test.id" x-model="selectedTests" :disabled="isTestImported(test.id)">
                                                 </label>
                                             </td>
                                             <td>
                                                 <div class="test-name-cell">
                                                     <span class="test-title" x-text="test.title"></span>
+                                                    <span class="test-imported-badge" x-show="isTestImported(test.id)">Imported</span>
                                                 </div>
                                             </td>
                                             <td>
                                                 <span class="question-count" x-text="test.questions"></span>
                                             </td>
                                             <td>
-                                                <span class="folder-badge-table" :class="test.folder" x-text="test.folder.toUpperCase()"></span>
+                                                <span class="folder-badge" :class="test.folder" x-text="getFolderLabel(test.folder)"></span>
                                             </td>
                                             <td>
                                                 <div class="action-buttons-cell">
-                                                    <button class="btn btn-primary btn-sm" @click="importTest(test.id)">
+                                                    <button class="btn btn-primary btn-sm" @click="importTest(test.id)" :disabled="isTestImported(test.id)" :title="isTestImported(test.id) ? 'Already imported' : 'Import test'">
                                                         <svg class="icon icon-sm" viewBox="0 0 24 24">
                                                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                                                             <polyline points="17 8 12 3 7 8"/>
                                                             <line x1="12" y1="3" x2="12" y2="15"/>
                                                         </svg>
-                                                        Import
+                                                        <span x-show="!isTestImported(test.id)">Import</span>
+                                                        <span x-show="isTestImported(test.id)">Imported</span>
                                                     </button>
                                                 </div>
                                             </td>
@@ -656,35 +672,37 @@
                         </div>
 
                         <!-- No folder selected -->
-                        <div class="table-placeholder" x-show="!activeFolder || !folderTests[activeFolder].loaded">
+                        <div class="table-placeholder" x-show="!activeFolder || !folderTests[activeFolder].loaded" x-transition>
                             <svg class="icon icon-xl" viewBox="0 0 24 24">
                                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                                 <polyline points="17 8 12 3 7 8"/>
                                 <line x1="12" y1="3" x2="12" y2="15"/>
                             </svg>
-                            <h4 x-text="!activeFolder ? 'Select a folder' : 'Click Load to fetch tests'"></h4>
-                            <p x-text="!activeFolder ? 'Choose a folder from the left to view its tests.' : 'Tests from ' + getFolderLabel(activeFolder) + ' will appear here.'"></p>
+                            <h4 x-text="!activeFolder ? 'Select a category' : 'Click Load to fetch tests'"></h4>
+                            <p x-text="!activeFolder ? 'Choose a category from the left to view its tests.' : 'Tests from ' + getFolderLabel(activeFolder) + ' will appear here.'"></p>
                         </div>
 
                         <!-- Bulk import bar -->
                         <div class="bulk-import-bar" x-show="selectedTests.length > 0" x-transition>
-                            <span x-text="selectedTests.length + ' test' + (selectedTests.length > 1 ? 's' : '') + ' selected'"></span>
-                            <button class="btn btn-primary" @click="importSelectedTests">
-                                <svg class="icon icon-sm" viewBox="0 0 24 24">
+                            <div class="bulk-info">
+                                <span class="selected-count" x-text="selectedTests.length + ' test' + (selectedTests.length > 1 ? 's' : '') + ' selected'"></span>
+                                <button class="btn-link" @click="deselectAll" x-show="selectedTests.length < getFilteredFolderTests(activeFolder).length">Select all</button>
+                                <button class="btn-link" @click="deselectAll" x-show="selectedTests.length === getFilteredFolderTests(activeFolder).length && selectedTests.length > 0">Deselect all</button>
+                            </div>
+                            <button class="btn btn-primary" @click="importSelectedTests" :disabled="importLoading">
+                                <svg class="icon icon-sm" :class="{ spinning: importLoading }" viewBox="0 0 24 24">
                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                                     <polyline points="17 8 12 3 7 8"/>
                                     <line x1="12" y1="3" x2="12" y2="15"/>
                                 </svg>
-                                Import Selected
+                                <span x-text="importLoading ? 'Importing...' : 'Import Selected'"></span>
                             </button>
                         </div>
                     </div>
-                </div>
-            </div>
 
             <!-- Import result modals (shared) -->
             <div class="import-status" x-show="importLoading" x-transition>
-                <div class="spinner"></div>
+                <svg class="icon icon-lg spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="30 100" stroke-linecap="round"/></svg>
                 <span x-text="importMessage"></span>
             </div>
 

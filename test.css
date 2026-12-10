@@ -713,6 +713,15 @@ body.light .test-header {
     margin-top: 6px;
 }
 
+.paragraph-text {
+    margin-bottom: 12px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    line-height: 1.8;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+}
+
 .chart-container {
     width: 100%;
     min-height: 100px;

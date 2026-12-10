@@ -212,6 +212,8 @@ Alpine.data('app', () => ({
     importErrorMessage: '',
     importedTestName: '',
     lastSyncTime: null,
+    repoConnectionError: false,
+    repoErrorMessage: '',
 
     init() {
         this.theme = getTheme() || 'dark';
@@ -527,11 +529,16 @@ Alpine.data('app', () => ({
             folderState.error = error.message;
             folderState.loading = false;
             showToast(`Failed to load ${folderId} tests: ${error.message}`, 'error');
+            throw error;
         }
     },
 
     async loadAllFolders() {
-        await Promise.all(this.testFolders.map(f => this.loadFolderTests(f.id)));
+        const results = await Promise.allSettled(this.testFolders.map(f => this.loadFolderTests(f.id)));
+        const hasErrors = results.some(r => r.status === 'rejected');
+        if (hasErrors) {
+            throw new Error('Failed to load one or more folders');
+        }
     },
 
     async refreshAllFolders() {
@@ -541,9 +548,17 @@ Alpine.data('app', () => ({
             this.folderTests[f.id].tests = [];
             this.folderTests[f.id].cachedAt = null;
         });
+        this.repoConnectionError = false;
+        this.repoErrorMessage = '';
         clearImportCache();
-        await this.loadAllFolders();
-        showToast('Refreshed all folders', 'success');
+        try {
+            await this.loadAllFolders();
+            showToast('Refreshed all folders', 'success');
+        } catch (error) {
+            this.repoConnectionError = true;
+            this.repoErrorMessage = error.message;
+            showToast('Failed to refresh: ' + error.message, 'error');
+        }
     },
 
     setActiveFolder(folderId) {
@@ -601,6 +616,51 @@ Alpine.data('app', () => ({
         if (!cached.length) return '';
         const latest = cached.reduce((a, b) => new Date(a.cachedAt) > new Date(b.cachedAt) ? a : b);
         return `Cached: ${new Date(latest.cachedAt).toLocaleTimeString()}`;
+    },
+
+    isTestImported(testId) {
+        const testMeta = this.findTestMeta(testId);
+        if (!testMeta) return false;
+        const existingTests = getAllTests();
+        // Check if a test with same title and category already exists
+        return existingTests.some(t =>
+            t.name === testMeta.title &&
+            t.category === this.getCategoryForFolder(testMeta.folder)
+        );
+    },
+
+    getCategoryForFolder(folderId) {
+        const folderToCategory = {
+            'reading': 'Verbal Ability',
+            'vocab': 'Verbal Ability',
+            'di': 'Quants',
+            'lr': 'Logical Reasoning',
+            'grammar': 'Grammar'
+        };
+        return folderToCategory[folderId] || 'Misc';
+    },
+
+    findTestMeta(testId) {
+        for (const folderId of Object.keys(this.folderTests)) {
+            const found = this.folderTests[folderId].tests.find(t => t.id === testId);
+            if (found) return found;
+        }
+        return null;
+    },
+
+    deselectAll() {
+        this.selectedTests = [];
+        this.selectAllInFolder = false;
+    },
+
+    updateSelectAllInFolder() {
+        if (this.selectAllInFolder) {
+            this.selectedTests = this.getFilteredFolderTests(this.activeFolder)
+                .filter(t => !this.isTestImported(t.id))
+                .map(t => t.id);
+        } else {
+            this.selectedTests = [];
+        }
     },
 
     async importTest(testId) {

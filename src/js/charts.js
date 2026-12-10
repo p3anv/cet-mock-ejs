@@ -352,9 +352,11 @@ export function renderParagraphWithVisualizations(paragraphText, uniqueId) {
         visualizations.push({ type: currentChart.type, title: currentChart.title, data: chartLines, plainText: plainTextLines });
     }
 
-    // If no charts found, return escaped plain text
+    // If no charts found, return escaped plain text with each labeled sentence on its own line
     if (visualizations.length === 0) {
-        return `<div>${escapeHtml(paragraphText)}</div>`;
+        // Split by labeled sentences (A., B., C., etc.) and put each on its own line
+        const formattedText = formatLabeledSentences(paragraphText);
+        return `<div class="paragraph-text">${escapeHtml(formattedText)}</div>`;
     }
 
     // Build HTML with all visualizations
@@ -363,7 +365,8 @@ export function renderParagraphWithVisualizations(paragraphText, uniqueId) {
 
     // Add any leading plain text
     if (visualizations[0].plainText.length > 0) {
-        html += `<div class="paragraph-text">${escapeHtml(visualizations[0].plainText.join('\n'))}</div>`;
+        const formattedText = formatLabeledSentences(visualizations[0].plainText.join('\n'));
+        html += `<div class="paragraph-text">${escapeHtml(formattedText)}</div>`;
     }
 
     for (const viz of visualizations) {
@@ -402,11 +405,42 @@ export function renderParagraphWithVisualizations(paragraphText, uniqueId) {
 
         // Add plain text after this chart
         if (viz.plainText.length > 0) {
-            html += `<div class="paragraph-text">${escapeHtml(viz.plainText.join('\n'))}</div>`;
+            const formattedText = formatLabeledSentences(viz.plainText.join('\n'));
+            html += `<div class="paragraph-text">${escapeHtml(formattedText)}</div>`;
         }
     }
 
     return html;
+}
+
+// Format labeled sentences (A., B., C., etc.) to appear each on its own line
+export function formatLabeledSentences(text) {
+    if (!text) return '';
+
+    // Split by lines first, then process each line
+    const lines = text.split('\n');
+    const result = [];
+
+    for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) continue;
+
+        // Check if line has multiple labeled sentences on one line
+        // Split at boundaries between labeled sentences (e.g., "A. text B. text")
+        const parts = trimmed.split(/(?=\s[A-Z]\.\s)/);
+
+        if (parts.length > 1) {
+            // Multiple labeled sentences on one line - split them
+            for (const part of parts) {
+                result.push(part.trim());
+            }
+        } else {
+            // Single labeled sentence or regular text - keep as is
+            result.push(trimmed);
+        }
+    }
+
+    return result.join('\n');
 }
 
 function escapeHtml(str) {
