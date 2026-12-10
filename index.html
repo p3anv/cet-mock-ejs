@@ -509,6 +509,10 @@
                                     <span x-show="lastSyncTime" x-text="'Last sync: ' + lastSyncTime"></span>
                                     <span class="divider" x-show="lastSyncTime">•</span>
                                     <span class="status-chip" :class="anyFolderLoaded ? 'loaded' : 'idle'" x-text="anyFolderLoaded ? 'Loaded' : 'Not loaded'"></span>
+                                    <template x-if="anyFolderLoaded">
+                                        <span class="divider">•</span>
+                                        <span class="cached-indicator" x-text="getCacheStatus()"></span>
+                                    </template>
                                 </div>
                             </div>
                         </div>
@@ -549,6 +553,9 @@
                                                 </template>
                                                 <template x-if="!folderTests[folder.id].loading && folderTests[folder.id].loaded">
                                                     <span class="status-loaded" x-text="folderTests[folder.id].tests.length + ' tests'"></span>
+                                                    <template x-if="folderTests[folder.id].cachedAt">
+                                                        <span class="cached-badge" x-text="'Cached: ' + new Date(folderTests[folder.id].cachedAt).toLocaleTimeString()"></span>
+                                                    </template>
                                                 </template>
                                                 <template x-if="!folderTests[folder.id].loading && !folderTests[folder.id].loaded">
                                                     <span class="status-idle">Not loaded</span>

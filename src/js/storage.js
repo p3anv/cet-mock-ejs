@@ -1,6 +1,7 @@
 const STORAGE_KEY = 'cet_mock_tests_v3';
 const ATTEMPTS_KEY = 'cet_test_attempts';
 const THEME_KEY = 'cetprep-theme';
+const IMPORT_CACHE_KEY = 'cet_import_cache_v1';
 
 export function getAllTests() {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -54,4 +55,20 @@ export function setTheme(mode) {
     localStorage.setItem(THEME_KEY, mode);
 }
 
-export const STORAGE_KEYS = { STORAGE_KEY, ATTEMPTS_KEY, THEME_KEY };
+export function getImportCache() {
+    const raw = localStorage.getItem(IMPORT_CACHE_KEY);
+    if (raw) {
+        try { return JSON.parse(raw); } catch(e) { return null; }
+    }
+    return null;
+}
+
+export function setImportCache(cache) {
+    localStorage.setItem(IMPORT_CACHE_KEY, JSON.stringify(cache));
+}
+
+export function clearImportCache() {
+    localStorage.removeItem(IMPORT_CACHE_KEY);
+}
+
+export const STORAGE_KEYS = { STORAGE_KEY, ATTEMPTS_KEY, THEME_KEY, IMPORT_CACHE_KEY };

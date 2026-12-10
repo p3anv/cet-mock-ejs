@@ -1677,6 +1677,19 @@ body.light .create-panel .form-group select {
 .status-idle { color: var(--text-muted); }
 .status-loading { color: var(--accent); }
 
+.cached-badge {
+    font-size: 10px;
+    color: var(--accent);
+    margin-left: 8px;
+    opacity: 0.8;
+}
+
+.cached-indicator {
+    font-size: 11px;
+    color: var(--accent);
+    opacity: 0.8;
+}
+
 /* Single action button per folder - load/reload toggle */
 .folder-item-actions {
     display: flex;

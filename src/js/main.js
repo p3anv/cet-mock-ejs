@@ -1,5 +1,5 @@
 import Alpine from 'alpinejs';
-import { getAllTests, getTestById, saveTest, deleteTestById, getAllAttempts, getAttemptsForTest, generateTestId, getTheme, setTheme } from './storage.js';
+import { getAllTests, getTestById, saveTest, deleteTestById, getAllAttempts, getAttemptsForTest, generateTestId, getTheme, setTheme, getImportCache, setImportCache, clearImportCache } from './storage.js';
 import { validateJSONStructure } from './validate.js';
 import { showToast, showConfirmModal, showHistoryModal } from './ui.js';
 
@@ -438,14 +438,17 @@ Alpine.data('app', () => ({
     },
 
     initFolderState() {
+        const cache = getImportCache();
         this.testFolders.forEach(folder => {
+            const cachedFolder = cache?.[folder.id];
             this.folderTests[folder.id] = {
-                tests: [],
-                loaded: false,
+                tests: cachedFolder?.tests || [],
+                loaded: !!cachedFolder?.tests?.length,
                 loading: false,
                 error: null,
                 searchTerm: '',
-                selectAll: false
+                selectAll: false,
+                cachedAt: cachedFolder?.cachedAt || null
             };
         });
     },
@@ -511,6 +514,12 @@ Alpine.data('app', () => ({
             folderState.tests = tests;
             folderState.loaded = true;
             folderState.loading = false;
+            folderState.cachedAt = new Date().toISOString();
+
+            // Save to cache
+            const cache = getImportCache() || {};
+            cache[folderId] = { tests, cachedAt: folderState.cachedAt };
+            setImportCache(cache);
 
             this.lastSyncTime = new Date().toLocaleTimeString();
 
@@ -529,7 +538,10 @@ Alpine.data('app', () => ({
         this.testFolders.forEach(f => {
             this.folderTests[f.id].loaded = false;
             this.folderTests[f.id].loading = false;
+            this.folderTests[f.id].tests = [];
+            this.folderTests[f.id].cachedAt = null;
         });
+        clearImportCache();
         await this.loadAllFolders();
         showToast('Refreshed all folders', 'success');
     },
@@ -582,6 +594,13 @@ Alpine.data('app', () => ({
 
     get isAnyFolderLoading() {
         return Object.values(this.folderTests).some(f => f.loading);
+    },
+
+    getCacheStatus() {
+        const cached = Object.values(this.folderTests).filter(f => f.cachedAt);
+        if (!cached.length) return '';
+        const latest = cached.reduce((a, b) => new Date(a.cachedAt) > new Date(b.cachedAt) ? a : b);
+        return `Cached: ${new Date(latest.cachedAt).toLocaleTimeString()}`;
     },
 
     async importTest(testId) {
