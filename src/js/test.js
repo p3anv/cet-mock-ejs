@@ -3,13 +3,9 @@ import { getTestById } from './storage.js';
 import { showToast } from './ui.js';
 import { generateCSV, downloadCSV } from './csv.js';
 import { renderBarGraph, renderLineGraph, renderPieChart, renderTable, renderParagraphWithVisualizations, formatLabeledSentences } from './charts.js';
+import { escapeHtml, getThemeIcon, formatTime, generateId } from './utils.js';
 
 window.Alpine = Alpine;
-
-function escapeHtml(str) {
-    if (!str) return '';
-    return String(str).replace(/[&<>]/g, m => m === '&' ? '&' : (m === '<' ? '<' : '>'));
-}
 
 Alpine.data('testApp', () => ({
     test: null,
@@ -67,10 +63,7 @@ Alpine.data('testApp', () => ({
         };
         requestAnimationFrame(waitForParagraphBox);
 
-        const themeIcon = document.body.classList.contains('light')
-            ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m4.93 19.07 1.41-1.41"/><path d="m17.66 6.34 1.41-1.41"/>'
-            : '<path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 6.5 6.5 0 0 0 21 12.8Z"/>';
-        this.themeIcon = themeIcon;
+        this.themeIcon = getThemeIcon(document.body.classList.contains('light'));
     },
 
     setupKeyboardShortcuts() {
@@ -211,16 +204,10 @@ Alpine.data('testApp', () => ({
         });
     },
 
-    get timerDisplay() {
-        const mins = Math.floor(this.timeSeconds / 60);
-        const secs = this.timeSeconds % 60;
-        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    },
+    get timerDisplay() { return formatTime(this.timeSeconds); },
 
     get themeIcon() {
-        return document.body.classList.contains('light')
-            ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m4.93 19.07 1.41-1.41"/><path d="m17.66 6.34 1.41-1.41"/>'
-            : '<path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 6.5 6.5 0 0 0 21 12.8Z"/>';
+        return getThemeIcon(document.body.classList.contains('light'));
     },
 
     enableBeforeUnload() {
@@ -330,7 +317,7 @@ Alpine.data('testApp', () => ({
             return;
         }
 
-        const uniqueId = `q${this.currentIndex}_${crypto.randomUUID ? crypto.randomUUID() : Date.now() + '_' + Math.random().toString(36).substr(2, 8)}`;
+        const uniqueId = generateId(`q${this.currentIndex}`);
         const visualHtml = renderParagraphWithVisualizations(q.paragraph, uniqueId);
         paragraphBox.innerHTML = visualHtml;
     },
@@ -504,25 +491,6 @@ Alpine.data('testApp', () => ({
         showToast(`${isLight ? 'Light' : 'Dark'} mode`, 'info');
     }
 }));
+// Toast component is defined in main.js and shared globally
 
 Alpine.start();
-
-Alpine.data('toast', () => ({
-    show: false,
-    message: '',
-    type: 'success',
-    title: '',
-    timeout: null,
-
-    showToast(message, type = 'success', title = '') {
-        this.message = message;
-        this.type = type;
-        this.title = title || { success: 'Success', error: 'Error', info: 'Info', warning: 'Warning' }[type];
-        this.show = true;
-
-        if (this.timeout) clearTimeout(this.timeout);
-        this.timeout = setTimeout(() => {
-            this.show = false;
-        }, 3500);
-    }
-}));

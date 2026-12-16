@@ -1,4 +1,5 @@
 import Chart from 'chart.js/auto';
+import { escapeHtml } from './utils.js';
 
 const CHART_COLORS = {
     primary: '#b8965c',
@@ -443,7 +444,3 @@ export function formatLabeledSentences(text) {
     return result.join('\n');
 }
 
-function escapeHtml(str) {
-    if (!str) return '';
-    return String(str).replace(/[&<>]/g, m => m === '&' ? '&' : (m === '<' ? '<' : '>'));
-}

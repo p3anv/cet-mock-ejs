@@ -1,7 +1,8 @@
 import Alpine from 'alpinejs';
-import { getAllTests, getTestById, saveTest, deleteTestById, getAllAttempts, getAttemptsForTest, generateTestId, getTheme, setTheme, getImportCache, setImportCache, clearImportCache } from './storage.js';
+import { getAllTests, getTestById, saveTest, deleteTestById, getAllAttempts, getAttemptsForTest, getTheme, setTheme, getImportCache, setImportCache, clearImportCache } from './storage.js';
 import { validateJSONStructure } from './validate.js';
 import { showToast, showConfirmModal, showHistoryModal } from './ui.js';
+import { escapeHtml, getCategoryBadge, getCategoryForFolder, generateId, FOLDER_TO_CATEGORY } from './utils.js';
 
 const GITHUB_RAW_BASE = 'https://raw.githubusercontent.com/p3anv/mock-app-data/main';
 const GITHUB_API_BASE = 'https://api.github.com/repos/p3anv/mock-app-data/contents';
@@ -15,19 +16,6 @@ const TEST_FOLDERS = [
 ];
 
 window.Alpine = Alpine;
-
-function escapeHtml(str) {
-    if (!str) return '';
-    return String(str).replace(/[&<>]/g, m => m === '&' ? '&' : (m === '<' ? '<' : '>'));
-}
-
-function getCategoryBadge(cat) {
-    if (cat === 'Verbal Ability') return 'verbal';
-    if (cat === 'Logical Reasoning') return 'logical';
-    if (cat === 'Quants') return 'quants';
-    if (cat === 'Grammar') return 'grammar';
-    return 'misc';
-}
 
 Alpine.data('app', () => ({
     currentPage: 'dashboard',
@@ -310,9 +298,7 @@ Alpine.data('app', () => ({
     updateThemeUI() {
         const isLight = this.theme === 'light';
         this.themeText = isLight ? 'Light' : 'Dark';
-        this.themeIcon = isLight
-            ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m4.93 19.07 1.41-1.41"/><path d="m17.66 6.34 1.41-1.41"/>'
-            : '<path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 6.5 6.5 0 0 0 21 12.8Z"/>';
+        this.themeIcon = getThemeIcon(isLight);
     },
 
     handleFileUpload(event) {
@@ -351,7 +337,7 @@ Alpine.data('app', () => ({
         const validation = validateJSONStructure(parsed);
         if (!validation.valid) { showToast(validation.error, 'error'); return; }
 
-        const id = generateTestId();
+        const id = generateId('test');
         const newTest = { id, name, category: cat, questions: parsed, createdAt: new Date().toISOString() };
         console.log('[generateTest] Saving test:', newTest);
         saveTest(newTest);
@@ -630,14 +616,7 @@ Alpine.data('app', () => ({
     },
 
     getCategoryForFolder(folderId) {
-        const folderToCategory = {
-            'reading': 'Verbal Ability',
-            'vocab': 'Verbal Ability',
-            'di': 'Quants',
-            'lr': 'Logical Reasoning',
-            'grammar': 'Grammar'
-        };
-        return folderToCategory[folderId] || 'Misc';
+        return getCategoryForFolder(folderId);
     },
 
     findTestMeta(testId) {
@@ -691,16 +670,10 @@ Alpine.data('app', () => ({
                 throw new Error('Invalid test data format');
             }
 
-            const folderToCategory = {
-                'reading': 'Verbal Ability',
-                'vocab': 'Verbal Ability',
-                'di': 'Quants',
-                'lr': 'Logical Reasoning',
-                'grammar': 'Grammar'
-            };
+            const folderToCategory = FOLDER_TO_CATEGORY;
 
             const testName = testMeta.title;
-            const id = generateTestId();
+            const id = generateId('test');
             const newTest = {
                 id,
                 name: testName,
@@ -733,13 +706,7 @@ Alpine.data('app', () => ({
         this.importSuccess = false;
         this.importError = false;
 
-        const folderToCategory = {
-            'reading': 'Verbal Ability',
-            'vocab': 'Verbal Ability',
-            'di': 'Quants',
-            'lr': 'Logical Reasoning',
-            'grammar': 'Grammar'
-        };
+        const folderToCategory = FOLDER_TO_CATEGORY;
 
         let successCount = 0;
         let failCount = 0;
@@ -763,7 +730,7 @@ Alpine.data('app', () => ({
                 const questions = await response.json();
                 if (!Array.isArray(questions) || questions.length === 0) throw new Error('Invalid format');
 
-                const id = generateTestId();
+                const id = generateId('test');
                 const newTest = {
                     id,
                     name: testMeta.title,

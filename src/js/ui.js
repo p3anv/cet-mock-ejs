@@ -1,9 +1,5 @@
 import { getTestById, getAllAttempts } from './storage.js';
-
-function escapeHtml(str) {
-    if (!str) return '';
-    return String(str).replace(/[&<>]/g, m => m === '&' ? '&' : (m === '<' ? '<' : '>'));
-}
+import { escapeHtml } from './utils.js';
 
 function getToastComponent() {
     const el = document.querySelector('[x-data="toast"]');

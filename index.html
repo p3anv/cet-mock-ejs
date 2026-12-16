@@ -700,36 +700,6 @@
                         </div>
                     </div>
 
-            <!-- Import result modals (shared) -->
-            <div class="import-status" x-show="importLoading" x-transition>
-                <svg class="icon icon-lg spinner" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="30 100" stroke-linecap="round"/></svg>
-                <span x-text="importMessage"></span>
-            </div>
-
-            <div class="import-result" x-show="importSuccess" x-transition>
-                <div class="result-icon success">
-                    <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                </div>
-                <div class="result-text">
-                    <div class="result-title" x-text="'Imported: ' + importedTestName"></div>
-                    <div class="result-subtitle">Test saved and ready to practice.</div>
-                </div>
-                <div class="result-actions">
-                    <button class="btn btn-primary btn-sm" @click="goTo('tests')">View in My Tests</button>
-                    <button class="btn btn-secondary btn-sm" @click="goTo('create')">Edit Test</button>
-                </div>
-            </div>
-
-            <div class="import-result" x-show="importError" x-transition>
-                <div class="result-icon error">
-                    <svg class="icon" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </div>
-                <div class="result-text">
-                    <div class="result-title">Import failed</div>
-                    <div class="result-subtitle" x-text="importErrorMessage"></div>
-                </div>
-                <button class="btn btn-secondary btn-sm" @click="importError = false">Dismiss</button>
-            </div>
 
         </section>
 
