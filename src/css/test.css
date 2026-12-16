@@ -725,8 +725,7 @@ body.light .test-header {
     letter-spacing: -0.005em;
     margin-top: 12px;
     margin-bottom: 4px;
-    text-align: justify;
-    text-justify: inter-word;
+    text-align: left;
 }
 
 .paragraph-text:first-child {

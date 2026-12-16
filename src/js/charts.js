@@ -355,9 +355,8 @@ export function renderParagraphWithVisualizations(paragraphText, uniqueId) {
 
     // If no charts found, return escaped plain text with each labeled sentence on its own line
     if (visualizations.length === 0) {
-        // Split by labeled sentences (A., B., C., etc.) and put each on its own line
-        const formattedText = formatLabeledSentences(paragraphText);
-        return `<div class="paragraph-text">${escapeHtml(formattedText)}</div>`;
+        const sentences = formatLabeledSentences(paragraphText);
+        return sentences.map(s => `<div class="paragraph-text">${escapeHtml(s)}</div>`).join('');
     }
 
     // Build HTML with all visualizations
@@ -366,8 +365,8 @@ export function renderParagraphWithVisualizations(paragraphText, uniqueId) {
 
     // Add any leading plain text
     if (visualizations[0].plainText.length > 0) {
-        const formattedText = formatLabeledSentences(visualizations[0].plainText.join('\n'));
-        html += `<div class="paragraph-text">${escapeHtml(formattedText)}</div>`;
+        const sentences = formatLabeledSentences(visualizations[0].plainText.join('\n'));
+        html += sentences.map(s => `<div class="paragraph-text">${escapeHtml(s)}</div>`).join('');
     }
 
     for (const viz of visualizations) {
@@ -406,8 +405,8 @@ export function renderParagraphWithVisualizations(paragraphText, uniqueId) {
 
         // Add plain text after this chart
         if (viz.plainText.length > 0) {
-            const formattedText = formatLabeledSentences(viz.plainText.join('\n'));
-            html += `<div class="paragraph-text">${escapeHtml(formattedText)}</div>`;
+            const sentences = formatLabeledSentences(viz.plainText.join('\n'));
+            html += sentences.map(s => `<div class="paragraph-text">${escapeHtml(s)}</div>`).join('');
         }
     }
 
@@ -416,7 +415,7 @@ export function renderParagraphWithVisualizations(paragraphText, uniqueId) {
 
 // Format labeled sentences (A., B., C., etc.) to appear each on its own line
 export function formatLabeledSentences(text) {
-    if (!text) return '';
+    if (!text) return [];
 
     // Split by lines first, then process each line
     const lines = text.split('\n');
@@ -441,6 +440,6 @@ export function formatLabeledSentences(text) {
         }
     }
 
-    return result.join('\n');
+    return result;
 }
 

@@ -2,7 +2,7 @@ import Alpine from 'alpinejs';
 import { getTestById } from './storage.js';
 import { showToast } from './ui.js';
 import { generateCSV, downloadCSV } from './csv.js';
-import { renderBarGraph, renderLineGraph, renderPieChart, renderTable, renderParagraphWithVisualizations, formatLabeledSentences } from './charts.js';
+import { renderBarGraph, renderLineGraph, renderPieChart, renderTable, renderParagraphWithVisualizations } from './charts.js';
 import { escapeHtml, getThemeIcon, formatTime, generateId } from './utils.js';
 
 window.Alpine = Alpine;
