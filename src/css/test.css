@@ -121,6 +121,7 @@ html {
 body {
     margin: 0;
     min-height: 100vh;
+    overflow-x: hidden;
 
     font-family:
         Geist,
@@ -651,6 +652,8 @@ body.light .test-header {
 
 .question-panel {
     min-width: 0;
+    width: 100%;
+    max-width: none;
 }
 
 /* =========================================================
@@ -1993,6 +1996,9 @@ body.light .option-item:hover {
 
     /* Question Card - comfortable touch targets */
     .question-card {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
         min-height: auto;
         padding: 16px 12px;
         border-radius: 14px;
@@ -2017,7 +2023,8 @@ body.light .option-item:hover {
     }
 
     .option-item {
-        min-height: 52px;
+        width: 100%;
+        min-height: 58px;
         padding: 12px 12px;
         border-radius: 10px;
     }
@@ -2063,12 +2070,10 @@ body.light .option-item:hover {
         grid-column: 2;
     }
 
-    #markBtn {
-        grid-column: 1;
-    }
-
+    #markBtn,
     #explainBtn {
-        grid-column: 2;
+        grid-column: 1 / -1;
+        width: 100%;
     }
 
     /* Results Modal - full screen on mobile */
@@ -2202,6 +2207,7 @@ body.light .option-item:hover {
         min-height: 36px;
         padding: 0 8px;
         font-size: 12px;
+        min-width: auto;
     }
 
     .theme-toggle-exam {
@@ -2213,6 +2219,7 @@ body.light .option-item:hover {
         min-height: 36px;
         padding: 0 10px;
         font-size: 11px;
+        min-width: auto;
     }
 
     .test-container {
@@ -2253,7 +2260,8 @@ body.light .option-item:hover {
     }
 
     .option-item {
-        min-height: 48px;
+        width: 100%;
+        min-height: 52px;
         padding: 10px 10px;
     }
 

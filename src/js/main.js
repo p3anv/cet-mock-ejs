@@ -19,6 +19,7 @@ window.Alpine = Alpine;
 
 Alpine.data('app', () => ({
     currentPage: 'dashboard',
+    sidebarOpen: false,
     theme: 'dark',
     themeIcon: '<path d="M21 12.8A8.5 8.5 0 1 1 11.2 3 6.5 6.5 0 0 0 21 12.8Z"/>',
     themeText: 'Dark',
@@ -293,6 +294,14 @@ Alpine.data('app', () => ({
         document.body.classList.toggle('light', this.theme === 'light');
         setTheme(this.theme);
         this.updateThemeUI();
+    },
+
+    toggleSidebar() {
+        this.sidebarOpen = !this.sidebarOpen;
+    },
+
+    closeSidebar() {
+        this.sidebarOpen = false;
     },
 
     updateThemeUI() {
