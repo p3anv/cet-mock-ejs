@@ -425,6 +425,14 @@ Alpine.data('app', () => ({
         showToast('Sample loaded in builder', 'success');
     },
 
+    copyPrompt() {
+        const prompt = document.getElementById('aiPrompt');
+        if (prompt) {
+            navigator.clipboard.writeText(prompt.innerText);
+            showToast('Prompt copied to clipboard', 'success');
+        }
+    },
+
     initFolderState() {
         const cache = getImportCache();
         this.testFolders.forEach(folder => {

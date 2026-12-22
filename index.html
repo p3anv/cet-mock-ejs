@@ -478,6 +478,76 @@
                 </template>
             </div>
 
+            <!-- AI Prompt for Photo-to-Question -->
+            <div class="prompt-card">
+                <div class="sample-header">
+                    <h3 class="sample-title">AI Prompt: Photo → JSON Question</h3>
+                    <span class="sample-badge">Prompt</span>
+                </div>
+                <p class="sample-description">Copy this prompt and send it with a question photo to any AI to get CETPrep-ready JSON.</p>
+                <pre class="sample-code"><code id="aiPrompt">You convert photos of CET-style exam questions into JSON for the CETPrep platform.
+
+OUTPUT RULES
+- Return ONLY raw JSON. No markdown fences, no commentary.
+- The top level must be a JSON array of question objects, even for one question.
+- Each object must have exactly these keys: paragraph, question, options, correct, explanation.
+
+SCHEMA
+{
+  "paragraph": string | null,
+  "question": string,
+  "options": [string, string, string, string, string],
+  "correct": number,
+  "explanation": string
+}
+
+VALIDATION
+- options must always be exactly 5 strings.
+- correct must be an integer 0-4.
+- paragraph and explanation must be strings (null allowed for paragraph).
+
+TYPE-SPECIFIC EXTRACTION
+1. READING COMPREHENSION (RC)
+- paragraph = full passage text exactly as printed.
+- question = the question asked about the passage.
+- options = the 5 answer choices.
+
+2. MULTIPLE CHOICE (MCQ) / MATHS / LR (no passage)
+- paragraph = null.
+- question = full question text. Include all numbers, units, symbols.
+- options = the 5 answer choices as written.
+
+3. CHART / DATA QUESTIONS ([BARGRAPH], [LINEGRAPH], [PIEGRAPH], [TABLE])
+- paragraph = a text block like:
+  [BARGRAPH]
+  Quarterly Sales 2024
+  Q1: 120
+  Q2: 85
+  Q3: 200
+  Q4: 145
+- For tables, use | separators:
+  [TABLE]
+  Employee Performance Data
+  Name | Department | Sales | Rating
+  John | Sales | 1250 | 4.5
+
+4. PARA JUMBLE (labelled sentences)
+- paragraph = the labelled sentences, one per line:
+  A. politicians tend to concentrate
+  B. where real attention is necessary
+- question = the instruction sentence.
+- options = the 5 permutations as written (e.g., "ABCED", "ABDEC").
+- explanation = include the printed answer key if visible.
+
+TEXT FIDELITY
+- Transcribe numbers, decimals, currency symbols, and math symbols exactly.
+- Preserve line breaks in paragraph.
+- If text is blurry, use "[illegible]" and do not guess.</code></pre>
+                <div class="sample-actions">
+                    <button class="btn btn-primary btn-sm" @click="copyPrompt">Copy Prompt</button>
+                </div>
+            </div>
+
         </section>
 
         <!-- =====================================================

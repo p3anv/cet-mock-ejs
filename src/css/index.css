@@ -1198,6 +1198,21 @@ body.light .create-panel .form-group select {
     flex: 1;
 }
 
+.prompt-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.prompt-card .sample-code {
+    max-height: 340px;
+}
+
 /* =========================================================
    IMPORT TEST PAGE
    ========================================================= */
@@ -2269,7 +2284,7 @@ body.light .create-panel .form-group select {
     margin-top: 8px;
 }
 
-/* Responsive */
+/* Responsive — Import page */
 @media (max-width: 1050px) {
     .import-main-layout {
         grid-template-columns: 240px 1fr;
@@ -2283,7 +2298,7 @@ body.light .create-panel .form-group select {
     .folder-pane {
         border-right: none;
         border-bottom: 1px solid var(--border);
-        max-height: 280px;
+        max-height: none;
     }
     .folder-pane-header {
         display: none;
@@ -2291,6 +2306,7 @@ body.light .create-panel .form-group select {
     .repo-header {
         flex-direction: column;
         align-items: stretch;
+        gap: 12px;
     }
     .repo-header-main {
         width: 100%;
@@ -2298,6 +2314,8 @@ body.light .create-panel .form-group select {
     .repo-header-actions {
         width: 100%;
         justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
     }
     .global-search-wrapper {
         max-width: none;
@@ -2308,6 +2326,7 @@ body.light .create-panel .form-group select {
         flex-direction: column;
         align-items: stretch;
         width: 100%;
+        gap: 8px;
     }
     .table-header-right .search-wrapper {
         width: 100%;
@@ -2315,23 +2334,67 @@ body.light .create-panel .form-group select {
 }
 
 @media (max-width: 600px) {
+    .import-main-layout {
+        gap: 0;
+    }
+    .folder-pane {
+        max-height: 220px;
+    }
+    .folder-list {
+        padding: 4px;
+    }
+    .folder-item {
+        padding: 6px 8px;
+        font-size: 13px;
+    }
+    .table-pane {
+        overflow-x: auto;
+    }
+    .test-table {
+        min-width: 640px;
+        font-size: 13px;
+    }
+    .test-table th,
+    .test-table td {
+        padding: 8px 6px;
+        white-space: nowrap;
+    }
     .test-table th:nth-child(4),
     .test-table td:nth-child(4) {
         display: none;
     }
     .test-table th:nth-child(5),
     .test-table td:nth-child(5) {
-        width: 100px;
+        width: 90px;
     }
     .bulk-import-bar {
         flex-direction: column;
         align-items: stretch;
+        gap: 8px;
     }
     .bulk-import-bar .btn {
         width: 100%;
     }
-    .import-header .page-title {
-        font-size: 24px;
+    .bulk-info {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+    .import-header .page-title,
+    .empty-page-header .page-title {
+        font-size: 22px;
+    }
+    .repo-name {
+        font-size: 13px;
+        word-break: break-all;
+    }
+    .repo-meta-row {
+        flex-wrap: wrap;
+        gap: 4px;
+        font-size: 11px;
+    }
+    .meta-divider {
+        display: none;
     }
 }
 
@@ -3032,6 +3095,9 @@ body.light .create-panel .form-group select {
         padding: 24px 20px;
     }
     .test-grid {
+        grid-template-columns: 1fr;
+    }
+    .samples-grid {
         grid-template-columns: 1fr;
     }
 }
